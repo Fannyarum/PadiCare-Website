@@ -31,11 +31,20 @@ class PadiController extends Controller
             $originalBase64 = 'data:' . $mime . ';base64,' . base64_encode($imageBytes);
 
             // Kirim ke FastAPI Port 8001
-            $response = Http::timeout(30)->attach(
+            // $response = Http::timeout(30)->attach(
+            //     'file',
+            //     $imageBytes,
+            //     $file->getClientOriginalName()
+            // )->post('http://127.0.0.1:8001/api/predict');
+
+            // Kirim ke FastAPI di Railway
+            $apiUrl = rtrim(env('FASTAPI_URL', 'https://padicare-api-production.up.railway.app'), '/');
+
+            $response = Http::timeout(60)->attach(
                 'file',
                 $imageBytes,
                 $file->getClientOriginalName()
-            )->post('http://127.0.0.1:8001/api/predict');
+            )->post($apiUrl . '/api/predict');
 
             if ($response->failed()) {
                 return back()->with('error', 'Server AI gagal memproses gambar (' . $response->status() . '): ' . $response->body());
